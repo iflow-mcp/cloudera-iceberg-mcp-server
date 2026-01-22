@@ -10,11 +10,19 @@
 
 import json
 import os
-from impala.dbapi import connect
+
+# Test mode flag for local testing without external dependencies
+TEST_MODE = os.getenv("MCP_TEST_MODE", "false").lower() == "true"
+
+if not TEST_MODE:
+    from impala.dbapi import connect
 
 
 # Helper to get Impala connection details from env vars
 def get_db_connection():
+    if TEST_MODE:
+        raise Exception("Test mode: no database connection")
+
     host = os.getenv("IMPALA_HOST", "coordinator-default-impala.example.com")
     port = int(os.getenv("IMPALA_PORT", "443"))
     user = os.getenv("IMPALA_USER", "username")
@@ -39,8 +47,6 @@ def get_db_connection():
 
 
 def execute_query(query: str) -> str:
-    conn = None
-
     # Implement rudimentary SQL injection prevention
     # In this case, we only allow read-only queries
     # This is a very basic check and should be improved for production use
@@ -49,6 +55,11 @@ def execute_query(query: str) -> str:
     if not query.strip().lower().split()[0] in readonly_prefixes:
         return "Only read-only queries are allowed."
 
+    if TEST_MODE:
+        # Return mock data for testing
+        return json.dumps([["column1", "column2"], ["value1", "value2"]])
+
+    conn = None
     try:
         conn = get_db_connection()
         cur = conn.cursor()
@@ -69,6 +80,10 @@ def execute_query(query: str) -> str:
 
 
 def get_schema() -> str:
+    if TEST_MODE:
+        # Return mock schema for testing
+        return json.dumps(["table1", "table2", "table3"])
+
     conn = None
     try:
         conn = get_db_connection()

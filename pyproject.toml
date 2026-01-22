@@ -1,5 +1,5 @@
 [project]
-name = "iceberg-mcp-server"
+name = "iflow-mcp_cloudera_iceberg-mcp-server"
 version = "0.1.0"
 description = "Cloudera Iceberg MCP Server via Impala"
 readme = "README.md"
@@ -29,6 +29,9 @@ build-backend = "hatchling.build"
 
 [tool.hatch.version]
 path = "src/iceberg_mcp_server/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/iceberg_mcp_server"]
 
 [project.scripts]
 run-server = "iceberg_mcp_server.server:main"
